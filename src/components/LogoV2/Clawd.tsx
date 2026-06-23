@@ -12,33 +12,36 @@ type Props = {
   pose?: ClawdPose;
 };
 
-// Standard-terminal pose fragments. Each row is split into segments so we can
-// vary only the parts that change (eyes, arms) while keeping the body/bg spans
-// stable. All poses end up 9 cols wide.
+// 3-row terminal clawd shape:
 //
-// arms-up: the row-2 arm shapes (▝▜ / ▛▘) move to row 1 as their
-// bottom-heavy mirrors (▗▟ / ▙▖) — same silhouette, one row higher.
+//   ▜   ▛     ← row 1: ears (r1L + r1E(bg) + r1R)
+//  ▐▛███▜▌    ← row 2: face (r2L + r2E(bg) + r2R)
+//  ▜█████▛    ← row 3: body
 //
-// look-* use top-quadrant eye chars (▙/▟) so both eyes change from the
-// default (▛/▜, bottom pupils) — otherwise only one eye would appear to move.
+// arms-up: ears widen to ▗▟/▙▖
+// look-*: eye pupils shift within r2E using ▟/▙ instead of ▛/▜
 type Segments = {
-  /** row 1 left (no bg): optional raised arm + side */
+  /** row 1 left (no bg): ear */
   r1L: string;
-  /** row 1 eyes (with bg): left-eye, forehead, right-eye */
+  /** row 1 center (with bg): gap between ears */
   r1E: string;
-  /** row 1 right (no bg): side + optional raised arm */
+  /** row 1 right (no bg): ear */
   r1R: string;
-  /** row 2 left (no bg): arm + body curve */
+  /** row 2 left (no bg): face left edge */
   r2L: string;
-  /** row 2 right (no bg): body curve + arm */
+  /** row 2 center (with bg): eyes */
+  r2E: string;
+  /** row 2 right (no bg): face right edge */
   r2R: string;
+  /** row 3: body line */
+  r3: string;
 };
 
 const POSES: Record<ClawdPose, Segments> = {
-  default: { r1L: ' ▐', r1E: '▛███▜', r1R: '▌', r2L: '▝▜', r2R: '▛▘' },
-  'look-left': { r1L: ' ▐', r1E: '▟███▟', r1R: '▌', r2L: '▝▜', r2R: '▛▘' },
-  'look-right': { r1L: ' ▐', r1E: '▙███▙', r1R: '▌', r2L: '▝▜', r2R: '▛▘' },
-  'arms-up': { r1L: '▗▟', r1E: '▛███▜', r1R: '▙▖', r2L: ' ▜', r2R: '▛ ' },
+  default: { r1L: ' ▜', r1E: '   ', r1R: '▛', r2L: '▐', r2E: '▛███▜', r2R: '▌', r3: '▜█████▛' },
+  'look-left': { r1L: ' ▜', r1E: '   ', r1R: '▛', r2L: '▐', r2E: '▟███▟', r2R: '▌', r3: '▜█████▛' },
+  'look-right': { r1L: ' ▜', r1E: '   ', r1R: '▛', r2L: '▐', r2E: '▙███▙', r2R: '▌', r3: '▜█████▛' },
+  'arms-up': { r1L: '▗▟', r1E: '   ', r1R: '▙▖', r2L: '▐', r2E: '▛███▜', r2R: '▌', r3: '▜█████▛' },
 };
 
 // Apple Terminal uses a bg-fill trick (see below), so only eye poses make
@@ -67,13 +70,11 @@ export function Clawd({ pose = 'default' }: Props = {}): React.ReactNode {
       <Text>
         <Text color="clawd_body">{p.r2L}</Text>
         <Text color="clawd_body" backgroundColor="clawd_background">
-          █████
+          {p.r2E}
         </Text>
         <Text color="clawd_body">{p.r2R}</Text>
       </Text>
-      <Text color="clawd_body">
-        {'  '}▘▘ ▝▝{'  '}
-      </Text>
+      <Text color="clawd_body">{p.r3}</Text>
     </Box>
   );
 }
@@ -84,6 +85,7 @@ function AppleTerminalClawd({ pose }: { pose: ClawdPose }): React.ReactNode {
   // so we use background color to draw the main shape.
   return (
     <Box flexDirection="column" alignItems="center">
+      <Text backgroundColor="clawd_body">{' '.repeat(3)}</Text>
       <Text>
         <Text color="clawd_body">▗</Text>
         <Text color="clawd_background" backgroundColor="clawd_body">
@@ -92,7 +94,6 @@ function AppleTerminalClawd({ pose }: { pose: ClawdPose }): React.ReactNode {
         <Text color="clawd_body">▖</Text>
       </Text>
       <Text backgroundColor="clawd_body">{' '.repeat(7)}</Text>
-      <Text color="clawd_body">▘▘ ▝▝</Text>
     </Box>
   );
 }
