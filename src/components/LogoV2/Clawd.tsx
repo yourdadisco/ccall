@@ -62,9 +62,7 @@ export function Clawd({ pose = 'default' }: Props = {}): React.ReactNode {
     <Box flexDirection="column">
       <Text>
         <Text color="clawd_body">{p.r1L}</Text>
-        <Text color="clawd_body" backgroundColor="clawd_background">
-          {p.r1E}
-        </Text>
+        <Text>{p.r1E}</Text>
         <Text color="clawd_body">{p.r1R}</Text>
       </Text>
       <Text>
